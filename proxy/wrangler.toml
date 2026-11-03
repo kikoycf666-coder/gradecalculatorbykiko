@@ -1,0 +1,24 @@
+name = "grade-ai-proxy"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# 只有这些网页能调用（逗号分隔）。本地调试时 .dev.vars 里会覆盖。
+ALLOWED_ORIGINS = "https://kikoycf666-coder.github.io"
+
+# 每个 IP 每分钟最多 5 次
+[[ratelimits]]
+name = "IP_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# 所有人加起来每分钟最多 30 次，防止被刷爆账单
+[[ratelimits]]
+name = "GLOBAL_LIMITER"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
