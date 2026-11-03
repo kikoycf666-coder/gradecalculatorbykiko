@@ -56,23 +56,23 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: cors.ok ? 204 : 403, headers: cors.headers });
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, cors.headers);
-    if (!cors.ok) return json({ error: '这个来源不允许调用' }, 403, cors.headers);
+    if (!cors.ok) return json({ error: 'This origin is not allowed' }, 403, cors.headers);
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const [perMinute, global] = await Promise.all([
       env.IP_LIMITER.limit({ key: ip }),
       env.GLOBAL_LIMITER.limit({ key: 'all' }),
     ]);
-    if (!perMinute.success) return json({ error: '用得太频繁了，过一分钟再试' }, 429, cors.headers);
-    if (!global.success) return json({ error: '现在用的人有点多，稍后再试' }, 429, cors.headers);
+    if (!perMinute.success) return json({ error: 'Too many requests — try again in a minute' }, 429, cors.headers);
+    if (!global.success) return json({ error: 'Lots of people are using this right now — try again shortly' }, 429, cors.headers);
 
     if (Number(request.headers.get('content-length') || 0) > MAX_BODY_BYTES)
-      return json({ error: '文件太大了（总共不要超过 20MB）' }, 413, cors.headers);
+      return json({ error: 'Files are too large (20 MB total max)' }, 413, cors.headers);
 
     let body;
-    try { body = await request.json(); } catch { return json({ error: '请求格式不对' }, 400, cors.headers); }
+    try { body = await request.json(); } catch { return json({ error: 'Invalid request' }, 400, cors.headers); }
     const blocks = cleanBlocks(body?.content);
-    if (!blocks) return json({ error: '请求格式不对' }, 400, cors.headers);
+    if (!blocks) return json({ error: 'Invalid request' }, 400, cors.headers);
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
@@ -84,26 +84,26 @@ export default {
         fallbacks: 'default',
         messages: [{ role: 'user', content: [...blocks, { type: 'text', text: PROMPT }] }],
       });
-      if (msg.stop_reason === 'refusal') return json({ error: '模型拒绝处理这份内容' }, 422, cors.headers);
+      if (msg.stop_reason === 'refusal') return json({ error: 'The model declined to process this content' }, 422, cors.headers);
       const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
       const s = text.indexOf('{'), e = text.lastIndexOf('}');
-      if (s < 0 || e < s) return json({ error: '没解析出结果，换张更清楚的图试试' }, 422, cors.headers);
+      if (s < 0 || e < s) return json({ error: 'Could not read a result — try a clearer image' }, 422, cors.headers);
       // 只返回解析后的 JSON，不把模型原文透传出去
       return json({ result: JSON.parse(text.slice(s, e + 1)) }, 200, cors.headers);
     } catch (err) {
-      if (err instanceof SyntaxError) return json({ error: '没解析出结果，换张更清楚的图试试' }, 422, cors.headers);
-      if (err instanceof Anthropic.RateLimitError) return json({ error: 'AI 服务繁忙，稍后再试' }, 503, cors.headers);
+      if (err instanceof SyntaxError) return json({ error: 'Could not read a result — try a clearer image' }, 422, cors.headers);
+      if (err instanceof Anthropic.RateLimitError) return json({ error: 'The AI service is busy — try again shortly' }, 503, cors.headers);
       if (err instanceof Anthropic.AuthenticationError) {
         console.error('ANTHROPIC_API_KEY 无效');
-        return json({ error: '服务暂时不可用' }, 503, cors.headers);
+        return json({ error: 'Service temporarily unavailable' }, 503, cors.headers);
       }
-      if (err instanceof Anthropic.BadRequestError) return json({ error: '文件没法处理，换个格式试试' }, 400, cors.headers);
+      if (err instanceof Anthropic.BadRequestError) return json({ error: 'Could not process this file — try another format' }, 400, cors.headers);
       if (err instanceof Anthropic.APIError) {
         console.error('Anthropic API error', err.status, err.message);
-        return json({ error: 'AI 服务出错了，稍后再试' }, 502, cors.headers);
+        return json({ error: 'The AI service had an error — try again shortly' }, 502, cors.headers);
       }
       console.error(err);
-      return json({ error: '服务出错了' }, 500, cors.headers);
+      return json({ error: 'Something went wrong' }, 500, cors.headers);
     }
   },
 };
