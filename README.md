@@ -1,3 +1,8 @@
+<p align="right">
+  <a href="README.md"><img src="assets/language-en-active.svg" alt="English" height="28"></a>
+  <a href="README.zh-CN.md"><img src="assets/language-zh.svg" alt="简体中文" height="28"></a>
+</p>
+
 # Grade Calculator
 
 A grade tracker for complicated syllabi. Enter your course components, or drop the syllabus in and let AI fill them out. It shows your current grade and the exact average you still need to reach a target grade.
@@ -5,8 +10,6 @@ A grade tracker for complicated syllabi. Enter your course components, or drop t
 **Try it:** https://kikoycf666-coder.github.io/gradecalculatorbykiko/ (free, no sign-up)
 
 ![Target Planner with sample data](docs/planner.png)
-
-[中文说明在下面](#中文说明)
 
 ## Features
 
@@ -63,26 +66,3 @@ To test locally, put `ANTHROPIC_API_KEY=…` and `ALLOWED_ORIGINS=http://localho
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
----
-
-## 中文说明
-
-**Grade Calculator** 是一个给复杂 syllabus 用的成绩计算器：输入各项作业、考试的权重和分数，或者直接把 syllabus 拖进来让 AI 自动填好，就能看到当前成绩，以及想拿到目标等级、剩下的部分平均要考多少。
-
-**网址**：https://kikoycf666-coder.github.io/gradecalculatorbykiko/ （免费，不用注册）
-
-**主要功能**
-
-- 拖入 syllabus 自动填表：支持截图、PDF、Word、Excel、PPT、文本，也可以直接 ⌘V 粘贴
-- 两种模式：按权重 %（By weight %）或按总分（By points）
-- 选目标等级，算出剩余部分需要的平均分；颜色表示难度，红色最难、绿色最简单
-- 当前平均分、等级、已出分比例一目了然；等级颜色从 A 绿到 F 红
-- 可以自定义等级分数线
-- 输入框里可以直接写算式，比如 `45/50*100`
-- 自动保存，也可以给课程命名存档，随时切换
-- 累计 GPA：按学期添加课程、等级、学分，按 4.0 制计算
-
-**隐私**：成绩和存档只保存在你自己的浏览器里，没有账号，服务器也不存。拖进来识别的文件会经代理发给 Anthropic 的 API 读取，代理本身不保存。AI 识别可能出错，请对照 syllabus 检查权重。
-
-**自己部署**：见上面英文的 *Run your own copy*。API key 存在 Cloudflare Worker 的 secret 里，不会出现在网页中。
